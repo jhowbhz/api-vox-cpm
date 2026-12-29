@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-labelledby="title desc">
+  <title id="title">API VoxCPM</title>
+  <desc id="desc">Sobre fundo azul-marinho, o nome da API em branco e uma onda sonora formada por linhas em tons de verde-menta, turquesa e azul.</desc>
+  <defs>
+    <linearGradient id="spectrum" gradientUnits="userSpaceOnUse" x1="660" x2="1140">
+      <stop stop-color="#91ffce"/>
+      <stop offset=".35" stop-color="#42f5da"/>
+      <stop offset=".62" stop-color="#37cbff"/>
+      <stop offset="1" stop-color="#6379ff"/>
+    </linearGradient>
+    <path id="signal" d="M654 150
+      C706 150 711 110 742 110 S783 228 813 228
+      C856 228 855 49 899 49 S945 251 988 251
+      C1024 251 1029 99 1061 99 S1096 150 1126 150"/>
+    <path id="ticks" d="M0 0v10 M14 0v4 M28 0v4 M42 0v4 M56 0v4"/>
+    <g id="scale">
+      <use xlink:href="#ticks"/>
+      <use xlink:href="#ticks" x="70"/>
+      <use xlink:href="#ticks" x="140"/>
+      <use xlink:href="#ticks" x="210"/>
+      <use xlink:href="#ticks" x="280"/>
+      <use xlink:href="#ticks" x="350"/>
+      <use xlink:href="#ticks" x="420"/>
+      <use xlink:href="#ticks" x="490"/>
+      <path d="M560 0v10"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="300" fill="#081222"/>
+
+  <g fill="#f5f9ff" fill-rule="evenodd" transform="translate(64 116) scale(.92 .94)">
+    <path d="M0 72 27 0H43L70 72H55L49 55H21L15 72Z M25 43H45L35 14Z"/>
+    <path id="p" d="M76 72V0H105C139 0 139 48 105 48H90V72Z M90 12V36H104C120 36 120 12 104 12Z"/>
+    <path d="M139 0H153V72H139Z"/>
+    <path d="M180 0H195L214 56 233 0H248L222 72H206Z"/>
+    <path d="M269 17a28 28 0 1 0 0 56 28 28 0 1 0 0-56 M269 29a14.5 16 0 1 0 0 32 14.5 16 0 1 0 0-32"/>
+    <path d="M297 18H313L324 35 335 18H351L332 45 351 72H335L324 55 313 72H297L316 45Z"/>
+    <path d="M422 22 409 27C402 3 367 8 367 36S402 69 409 45L422 50C411 85 352 81 352 36S411-13 422 22Z"/>
+    <use xlink:href="#p" x="354"/>
+    <path d="M493 72V0H511L532 51 553 0H571V72H557V23L537 72H527L507 23V72Z"/>
+  </g>
+
+  <g stroke="#526880" stroke-width="1.5">
+    <use xlink:href="#scale" transform="translate(656 24)"/>
+    <use xlink:href="#scale" transform="translate(656 276) scale(1 -1)"/>
+  </g>
+  <g fill="none" stroke="url(#spectrum)" stroke-width="2" stroke-linecap="round">
+    <use xlink:href="#signal" x="0" opacity="1.00"/>
+    <use xlink:href="#signal" x="5" opacity="0.97"/>
+    <use xlink:href="#signal" x="10" opacity="0.93"/>
+    <use xlink:href="#signal" x="15" opacity="0.90"/>
+    <use xlink:href="#signal" x="20" opacity="0.86"/>
+    <use xlink:href="#signal" x="25" opacity="0.83"/>
+    <use xlink:href="#signal" x="30" opacity="0.80"/>
+    <use xlink:href="#signal" x="35" opacity="0.76"/>
+    <use xlink:href="#signal" x="40" opacity="0.73"/>
+    <use xlink:href="#signal" x="45" opacity="0.69"/>
+    <use xlink:href="#signal" x="50" opacity="0.66"/>
+    <use xlink:href="#signal" x="55" opacity="0.63"/>
+    <use xlink:href="#signal" x="60" opacity="0.59"/>
+    <use xlink:href="#signal" x="65" opacity="0.56"/>
+    <use xlink:href="#signal" x="70" opacity="0.52"/>
+    <use xlink:href="#signal" x="75" opacity="0.49"/>
+    <use xlink:href="#signal" x="80" opacity="0.46"/>
+    <use xlink:href="#signal" x="85" opacity="0.42"/>
+    <use xlink:href="#signal" x="90" opacity="0.39"/>
+  </g>
+</svg>

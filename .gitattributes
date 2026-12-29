@@ -1,0 +1,4 @@
+# Preserve the exact bytes of the bundled Swagger UI distribution.
+docs/swagger-ui/** -text -whitespace linguist-vendored
+docs/swagger-ui/*.js -diff
+docs/swagger-ui/*.css -diff

@@ -1,0 +1,120 @@
+@baseUrl = http://127.0.0.1:8000
+
+### Listar vozes
+# Use o campo id de cada voz em voice. A opção default permite que o modelo escolha a voz.
+GET {{baseUrl}}/voices
+Accept: application/json
+
+### Listar idiomas
+# Consulte os códigos e nomes de idiomas e variantes. Escreva o texto no idioma desejado.
+GET {{baseUrl}}/languages
+Accept: application/json
+
+### Consultar o contrato OpenAPI
+# Consulte os parâmetros, os formatos das respostas e os erros da API.
+GET {{baseUrl}}/openapi.json
+Accept: application/json
+
+### Gerar WAV com os campos obrigatórios
+# Envie text e language. A API retorna um WAV como anexo e sugere o nome speech.wav.
+POST {{baseUrl}}/tts
+Content-Type: application/json
+Accept: audio/wav
+
+{
+  "text": "Olá! Este é um teste de voz em português do Brasil.",
+  "language": "pt-BR"
+}
+
+### Salvar MP3 com Clara em alta qualidade
+# A API salva o MP3 em output/downloads/ e devolve os mesmos bytes. Consulte o nome no cabeçalho Content-Disposition.
+POST {{baseUrl}}/tts
+Content-Type: application/json
+Accept: application/octet-stream
+
+{
+  "text": "Bom dia! Hoje o céu está azul.",
+  "language": "pt",
+  "voice": "clara",
+  "quality": "high quality",
+  "format": "mp3",
+  "download": true
+}
+
+### Ouvir uma prévia em MP3
+# A API envia o áudio como audio/mpeg com disposição inline. O servidor não grava uma cópia.
+POST {{baseUrl}}/tts
+Content-Type: application/json
+Accept: audio/mpeg
+
+{
+  "text": "O parque abre às oito da manhã.",
+  "language": "pt-BR",
+  "format": "mp3",
+  "download": false
+}
+
+### Salvar WAV com Clara
+# O formato padrão é WAV. A API grava uma cópia em output/downloads/ no computador que executa o servidor.
+POST {{baseUrl}}/tts
+Content-Type: application/json
+Accept: application/octet-stream
+
+{
+  "text": "Olá! Este é um teste de download.",
+  "language": "pt",
+  "voice": "clara",
+  "quality": "high quality",
+  "download": true
+}
+
+### Salvar OGG em português do Brasil
+# A API salva o arquivo Ogg Vorbis em output/downloads/ e devolve o áudio como anexo.
+POST {{baseUrl}}/tts
+Content-Type: application/json
+Accept: application/octet-stream
+
+{
+  "text": "A biblioteca fica ao lado da praça.",
+  "language": "pt-BR",
+  "format": "ogg",
+  "download": true
+}
+
+### Gerar WAV em português com Clara
+# Informe o idioma pelo nome. A qualidade high quality usa 20 passos de síntese.
+POST {{baseUrl}}/tts
+Content-Type: application/json
+Accept: audio/wav
+
+{
+  "text": "Bom dia! O café está pronto.",
+  "language": "português",
+  "voice": "clara",
+  "quality": "high quality"
+}
+
+### Gerar WAV em inglês com Noah
+# A qualidade ultra usa 30 passos de síntese. A geração pode demorar mais.
+POST {{baseUrl}}/tts
+Content-Type: application/json
+Accept: audio/wav
+
+{
+  "text": "Good morning! The coffee is ready.",
+  "language": "inglês",
+  "voice": "noah",
+  "quality": "ultra"
+}
+
+### Testar o erro 422 com formato inválido
+# Espere HTTP 422 com a mensagem no campo error. Para gerar áudio, troque flac por wav, mp3 ou ogg.
+POST {{baseUrl}}/tts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "text": "Olá!",
+  "language": "pt",
+  "format": "flac"
+}

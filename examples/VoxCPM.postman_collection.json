@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "VoxCPM2 local",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Gerar voz em português do Brasil",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "audio/wav" }
+        ],
+        "url": "http://127.0.0.1:8000/tts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Olá! Este é um teste de voz em português do Brasil.\",\n  \"language\": \"pt-BR\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "Use Send and Download para salvar o WAV. Escreva o texto no idioma desejado. O campo language orienta a pronúncia. Para deixar a escolha com o modelo, use auto."
+      }
+    },
+    {
+      "name": "Baixar WAV automaticamente com Clara",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/octet-stream" }
+        ],
+        "url": "http://127.0.0.1:8000/tts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Olá! Este é um teste de download.\",\n  \"language\": \"pt\",\n  \"voice\": \"clara\",\n  \"quality\": \"high quality\",\n  \"download\": true\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "Clique em Send. A API local salva o WAV em output/downloads no projeto. O cabeçalho Content-Disposition informa o nome. Para escolher outra pasta no Postman, use Send and Download, que salva uma segunda cópia."
+      }
+    },
+    {
+      "name": "Ouvir uma prévia em MP3",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "audio/mpeg" }
+        ],
+        "url": "http://127.0.0.1:8000/tts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"O parque abre às oito da manhã.\",\n  \"language\": \"pt-BR\",\n  \"format\": \"mp3\",\n  \"download\": false\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "A API retorna o MP3 na resposta sem salvar uma cópia em output/downloads."
+      }
+    },
+    {
+      "name": "Baixar OGG automaticamente",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/octet-stream" }
+        ],
+        "url": "http://127.0.0.1:8000/tts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"A biblioteca fica ao lado da praça.\",\n  \"language\": \"pt-BR\",\n  \"format\": \"ogg\",\n  \"download\": true\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "Clique em Send. A API local salva o OGG em output/downloads no projeto. Consulte o nome do arquivo no cabeçalho Content-Disposition."
+      }
+    },
+    {
+      "name": "Listar vozes",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/voices",
+        "description": "Consulte os identificadores disponíveis para o campo voice."
+      }
+    },
+    {
+      "name": "Listar idiomas",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8000/languages",
+        "description": "Consulte os nomes e códigos aceitos no campo language."
+      }
+    },
+    {
+      "name": "Gerar voz em português com Clara em alta qualidade",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "audio/wav" }
+        ],
+        "url": "http://127.0.0.1:8000/tts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Bom dia! O café está pronto.\",\n  \"language\": \"português\",\n  \"voice\": \"clara\",\n  \"quality\": \"high quality\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "A opção high quality usa 20 passos. Use Send and Download para salvar o WAV."
+      }
+    },
+    {
+      "name": "Gerar voz em inglês com Noah em qualidade ultra",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "audio/wav" }
+        ],
+        "url": "http://127.0.0.1:8000/tts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Good morning! The coffee is ready.\",\n  \"language\": \"inglês\",\n  \"voice\": \"noah\",\n  \"quality\": \"ultra\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "description": "A opção ultra usa 30 passos. Use Send and Download para salvar o WAV."
+      }
+    }
+  ]
+}

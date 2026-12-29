@@ -1,0 +1,274 @@
+{
+  "info": {
+    "name": "API VoxCPM",
+    "description": "Comece pelos catálogos de vozes e idiomas. Envie uma requisição por vez. Quando download vale true, a API salva o áudio em output/downloads/ no servidor.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar vozes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/voices",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Use o campo id de cada voz em voice. A opção default permite que o modelo escolha a voz."
+      }
+    },
+    {
+      "name": "Listar idiomas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/languages",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Consulte os códigos e nomes de idiomas e variantes. Escreva o texto no idioma desejado."
+      }
+    },
+    {
+      "name": "Consultar o contrato OpenAPI",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/openapi.json",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Consulte os parâmetros, os formatos das respostas e os erros da API."
+      }
+    },
+    {
+      "name": "Gerar WAV com os campos obrigatórios",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "audio/wav"
+          }
+        ],
+        "description": "Envie text e language. A API retorna um WAV como anexo e sugere o nome speech.wav.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Olá! Este é um teste de voz em português do Brasil.\",\n  \"language\": \"pt-BR\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Salvar MP3 com Clara em alta qualidade",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/octet-stream"
+          }
+        ],
+        "description": "A API salva o MP3 em output/downloads/ e devolve os mesmos bytes. Consulte o nome no cabeçalho Content-Disposition.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Bom dia! Hoje o céu está azul.\",\n  \"language\": \"pt\",\n  \"voice\": \"clara\",\n  \"quality\": \"high quality\",\n  \"format\": \"mp3\",\n  \"download\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Ouvir uma prévia em MP3",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "audio/mpeg"
+          }
+        ],
+        "description": "A API envia o áudio como audio/mpeg com disposição inline. O servidor não grava uma cópia.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"O parque abre às oito da manhã.\",\n  \"language\": \"pt-BR\",\n  \"format\": \"mp3\",\n  \"download\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Salvar WAV com Clara",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/octet-stream"
+          }
+        ],
+        "description": "O formato padrão é WAV. A API grava uma cópia em output/downloads/ no computador que executa o servidor.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Olá! Este é um teste de download.\",\n  \"language\": \"pt\",\n  \"voice\": \"clara\",\n  \"quality\": \"high quality\",\n  \"download\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Salvar OGG em português do Brasil",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/octet-stream"
+          }
+        ],
+        "description": "A API salva o arquivo Ogg Vorbis em output/downloads/ e devolve o áudio como anexo.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"A biblioteca fica ao lado da praça.\",\n  \"language\": \"pt-BR\",\n  \"format\": \"ogg\",\n  \"download\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Gerar WAV em português com Clara",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "audio/wav"
+          }
+        ],
+        "description": "Informe o idioma pelo nome. A qualidade high quality usa 20 passos de síntese.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Bom dia! O café está pronto.\",\n  \"language\": \"português\",\n  \"voice\": \"clara\",\n  \"quality\": \"high quality\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Gerar WAV em inglês com Noah",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "audio/wav"
+          }
+        ],
+        "description": "A qualidade ultra usa 30 passos de síntese. A geração pode demorar mais.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Good morning! The coffee is ready.\",\n  \"language\": \"inglês\",\n  \"voice\": \"noah\",\n  \"quality\": \"ultra\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Testar o erro 422 com formato inválido",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "description": "Espere HTTP 422 com a mensagem no campo error. Para gerar áudio, troque flac por wav, mp3 ou ogg.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Olá!\",\n  \"language\": \"pt\",\n  \"format\": \"flac\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API VoxCPM · Swagger UI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/docs/swagger-ui/swagger-ui.css">
+  <style>
+    body { margin: 0; background: #fafbfc; color: #142639; font: 1rem/1.5 system-ui, sans-serif; }
+    header { background: #091422; color: #fff; }
+    .bar, .identity, nav { display: flex; align-items: center; flex-wrap: wrap; }
+    .bar { max-width: 1420px; margin: auto; padding: 12px 20px; justify-content: space-between; gap: 8px; }
+    .identity { gap: 12px; }
+    .identity strong { font-size: 1.12rem; font-weight: 650; letter-spacing: -.02em; }
+    nav { gap: 4px 16px; }
+    nav a { color: #84f5df; font-size: .94rem; display: inline-flex; align-items: center;
+            min-height: 44px; text-underline-offset: 4px; }
+    nav a:hover { color: white; }
+    :focus-visible, .swagger-ui :focus-visible { outline: 3px solid #1863c9; outline-offset: 3px; }
+    header :focus-visible { outline-color: white; }
+    .swagger-ui .info { margin: 32px 0 24px; }
+    .swagger-ui .info .title { font-size: clamp(1.7rem, 4vw, 2.25rem); }
+    .swagger-ui .info a { color: #1158a2; }
+    .swagger-ui .info .title small { background: #526073; }
+    .swagger-ui .info .title small.version-stamp { background: #06765c; }
+    .swagger-ui .renderedMarkdown code { color: #602c93; }
+    .swagger-ui .scheme-container { margin-bottom: 18px; padding: 18px 0; box-shadow: none; border-block: 1px solid #d9e1e8; }
+    .swagger-ui .opblock.opblock-post .opblock-summary-method { background: #06765c; }
+    .swagger-ui .opblock.opblock-get .opblock-summary-method { background: #1665b2; }
+    .swagger-ui .btn.execute { background: #1665b2; border-color: #1665b2; }
+    .swagger-ui .opblock-tag { flex-wrap: wrap; gap: 6px; }
+    .swagger-ui .opblock-tag small { padding: 0; }
+    .swagger-ui .opblock .opblock-section-header { flex-wrap: wrap; gap: 10px; }
+    .swagger-ui select, .swagger-ui .servers, .swagger-ui .servers > label { max-width: 100%; }
+    @media (max-width: 640px) {
+      .bar, .swagger-ui .wrapper { padding-inline: 14px; }
+      .swagger-ui .info { margin-top: 20px; }
+      .swagger-ui .opblock-tag small { order: 3; flex-basis: 100%; }
+      .swagger-ui .opblock-summary-control { flex-wrap: wrap; gap: 6px; }
+      .swagger-ui .opblock .opblock-summary-description { flex-basis: 100%; }
+      .swagger-ui .responses-inner, .swagger-ui .parameters-container { overflow-x: auto; }
+      .swagger-ui .opblock .opblock-section-header label { flex-wrap: wrap; max-width: 100%; }
+      .swagger-ui .opblock .opblock-section-header label > select { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="identity">
+        <svg width="39" height="32" viewBox="0 0 39 32" fill="none" stroke="#75efd9" stroke-width="3"
+             stroke-linecap="round" aria-hidden="true">
+          <path d="M2 14v4m7-10v16m7-22v28m7-19v10m7-15v20m7-12v4"/>
+        </svg>
+        <strong>VoxCPM · Documentação</strong>
+      </div>
+      <nav aria-label="Baixar contrato e coleções">
+        <a href="/openapi.json" download="openapi.json">OpenAPI</a>
+        <a href="/docs/postman.json" download>Postman</a>
+        <a href="/docs/insomnia.json" download>Insomnia</a>
+        <a href="/docs/requests.http" download>HTTP</a>
+      </nav>
+    </div>
+  </header>
+  <main id="swagger-ui">
+    <noscript>Ative o JavaScript para testar a API ou baixe o contrato OpenAPI no menu.</noscript>
+  </main>
+  <script src="/docs/swagger-ui/swagger-ui-bundle.js"></script>
+  <script>
+    SwaggerUIBundle({
+      url: "/openapi.json",
+      dom_id: "#swagger-ui",
+      validatorUrl: null,
+      deepLinking: true,
+      displayRequestDuration: true,
+      defaultModelsExpandDepth: 1,
+      supportedSubmitMethods: ["get", "post"]
+    });
+  </script>
+</body>
+</html>

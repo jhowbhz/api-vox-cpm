@@ -3,6 +3,7 @@ VoxCPM: A Tokenizer-free speech generation model
 
 This module contains the main VoxCPM model implementation, including configuration classes
 and the core VoxCPMModel for text-to-speech generation.
+Modified for API VoxCPM to support streaming checkpoint loads on Windows.
 
 Copyright 2026 OpenBMB
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -54,6 +55,22 @@ from .utils import (
     pick_runtime_dtype,
     resolve_runtime_device,
 )
+
+
+def load_streaming_weights(model: nn.Module, path: str | os.PathLike) -> None:
+    """Read one tensor at a time to avoid reserving another full checkpoint in the Windows page file."""
+    from safetensors import safe_open
+
+    targets = model.state_dict()
+    with safe_open(path, framework="pt", device="cpu", backend="pread") as checkpoint:
+        for name in checkpoint.keys():
+            if name not in targets:
+                continue  # Match the normal loader's strict=False for extra keys.
+            source = checkpoint.get_tensor(name)
+            if targets[name].shape != source.shape:
+                raise RuntimeError(f"Size mismatch for {name}: expected {targets[name].shape}, got {source.shape}")
+            targets[name].copy_(source)
+            del source
 
 
 # A simple function to trim audio silence using VAD, not used default
@@ -1182,7 +1199,11 @@ class VoxCPM2Model(nn.Module):
 
         if os.path.exists(safetensors_path) and SAFETENSORS_AVAILABLE:
             print(f"Loading model from safetensors: {safetensors_path}", file=sys.stderr)
-            model_state_dict = load_file(safetensors_path)
+            if not training and os.environ.get("VOXCPM_STREAM_WEIGHTS") == "1":
+                load_streaming_weights(model, safetensors_path)
+                model_state_dict = {}
+            else:
+                model_state_dict = load_file(safetensors_path)
         elif os.path.exists(pytorch_model_path):
             print(f"Loading model from pytorch_model.bin: {pytorch_model_path}", file=sys.stderr)
             checkpoint = torch.load(

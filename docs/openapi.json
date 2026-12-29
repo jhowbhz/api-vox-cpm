@@ -1,0 +1,756 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API VoxCPM",
+    "version": "1.0.0",
+    "description": "Converta texto em áudio com o VoxCPM2 na sua máquina. A API atende uma requisição por vez em `127.0.0.1` e dispensa autenticação.\n\nPara experimentar, abra **POST /tts**, selecione **Try it out**, escolha um exemplo e clique em **Execute**. O primeiro exemplo salva um MP3 em `output/downloads/`. Para evitar a cópia local, use `download` com o valor `false`.\n\nConsulte o [Swagger UI](/docs) ou importe o [contrato OpenAPI](/openapi.json) em seu cliente HTTP."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "Servidor local"
+    }
+  ],
+  "externalDocs": {
+    "description": "Coleções para Postman, Insomnia e outros clientes",
+    "url": "https://github.com/jhowbhz/api-vox-cpm/tree/main/docs"
+  },
+  "security": [],
+  "tags": [
+    {
+      "name": "Síntese",
+      "description": "Gere áudio a partir de um texto."
+    },
+    {
+      "name": "Catálogos",
+      "description": "Consulte os valores aceitos antes de enviar o texto."
+    }
+  ],
+  "paths": {
+    "/tts": {
+      "post": {
+        "tags": [
+          "Síntese"
+        ],
+        "operationId": "synthesizeSpeech",
+        "summary": "Gerar áudio em WAV, MP3 ou OGG",
+        "description": "Envie o texto no idioma desejado. A API devolve o arquivo de áudio completo assim que a geração termina. O tempo de espera varia conforme o equipamento, o tamanho do texto e a qualidade escolhida.\n\n- **`download` omitido** — envia o áudio como anexo com o nome `speech.wav`, `speech.mp3` ou `speech.ogg`. O servidor não grava uma cópia.\n- **`download` igual a `false`** — permite a reprodução no cliente sem gravar uma cópia no servidor.\n- **`download` igual a `true`** — salva o áudio em `output/downloads/` na máquina da API e devolve os mesmos bytes como anexo. Os arquivos ficam na pasta até você removê-los. O cliente decide se abre a janela de download.\n\nO campo `format` determina a codificação do áudio, independentemente do cabeçalho `Accept`.",
+        "requestBody": {
+          "required": true,
+          "description": "Envie um objeto JSON em UTF-8 de até 64 KiB (65.536 bytes), com `Content-Type: application/json`. O cliente deve enviar o `Content-Length` em bytes. Apenas `text` e `language` são obrigatórios.\n\nPara passar na validação do cliente, use os valores como aparecem no esquema e remova espaços das extremidades do texto. O servidor também aceita variações de maiúsculas e as grafias `high_quality` e `high-quality`.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SpeechRequest" },
+              "examples": {
+                "claraMp3": {
+                  "summary": "Clara · MP3 salvo na máquina da API",
+                  "value": {
+                    "text": "Olá! Hoje vamos ouvir como o texto se transforma em voz.",
+                    "language": "pt",
+                    "voice": "clara",
+                    "quality": "high quality",
+                    "format": "mp3",
+                    "download": true
+                  }
+                },
+                "minimal": {
+                  "summary": "WAV · apenas os campos obrigatórios",
+                  "value": {
+                    "text": "Bom dia! A reunião começa às nove horas.",
+                    "language": "pt-BR"
+                  }
+                },
+                "daviWav": {
+                  "summary": "Davi · narração em WAV",
+                  "value": {
+                    "text": "No alto da serra, a neblina cobria os pinheiros.",
+                    "language": "português",
+                    "voice": "davi",
+                    "quality": "ultra",
+                    "format": "wav",
+                    "download": false
+                  }
+                },
+                "mayaOgg": {
+                  "summary": "Maya · prévia em OGG",
+                  "value": {
+                    "text": "Welcome back! Let's listen to the next recording.",
+                    "language": "inglês",
+                    "voice": "maya",
+                    "quality": "high",
+                    "format": "ogg",
+                    "download": false
+                  }
+                },
+                "noahMp3": {
+                  "summary": "Noah · MP3 em inglês britânico",
+                  "value": {
+                    "text": "Your train arrives in five minutes.",
+                    "language": "en-GB",
+                    "voice": "noah",
+                    "quality": "standard",
+                    "format": "mp3"
+                  }
+                },
+                "automatic": {
+                  "summary": "Idioma e voz automáticos",
+                  "value": {
+                    "text": "Buenos días, ¿cómo estás?",
+                    "language": "auto",
+                    "voice": "default",
+                    "download": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Áudio mono a 48 kHz no VoxCPM2. Salve o corpo binário diretamente com a extensão selecionada. Com `download` igual a `true`, leia o nome do arquivo no cabeçalho `Content-Disposition`.",
+            "headers": {
+              "Content-Disposition": {
+                "description": "`attachment` sugere salvar o arquivo. `inline` permite uma prévia. O nome inclui a extensão do formato escolhido.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                },
+                "examples": {
+                  "saved": {
+                    "summary": "Arquivo salvo na máquina da API",
+                    "value": "attachment; filename=\"voxcpm-z4t9kw12.mp3\""
+                  },
+                  "preview": {
+                    "summary": "Prévia no cliente",
+                    "value": "inline; filename=\"speech.ogg\""
+                  },
+                  "omitted": {
+                    "summary": "Campo download omitido",
+                    "value": "attachment; filename=\"speech.wav\""
+                  }
+                }
+              },
+              "X-Content-Type-Options": {
+                "description": "Enviado apenas quando `download` é `true`. Orienta o navegador a respeitar o tipo declarado.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "nosniff"
+                  ]
+                },
+                "example": "nosniff"
+              },
+              "Cache-Control": {
+                "description": "Enviado apenas quando `download` é `true`. Impede que caches HTTP armazenem a resposta.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "Arquivo em WAV, MP3 ou OGG quando download é true."
+                }
+              },
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "WAV com PCM de 16 bits."
+                }
+              },
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "MP3 com compressão com perdas."
+                }
+              },
+              "audio/ogg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "OGG com codec Vorbis e compressão com perdas."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Informe um corpo JSON válido em UTF-8 e confira o tamanho enviado pelo cliente.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" },
+                "examples": {
+                  "json": {
+                    "summary": "JSON inválido ou codificação incorreta",
+                    "value": {
+                      "error": "Invalid UTF-8 JSON."
+                    }
+                  },
+                  "body": {
+                    "summary": "Corpo vazio ou tamanho ausente",
+                    "value": {
+                      "error": "A JSON request body is required."
+                    }
+                  },
+                  "length": {
+                    "summary": "Tamanho inválido",
+                    "value": {
+                      "error": "Invalid Content-Length."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "405": {
+            "description": "Método incompatível com a rota. Use `POST`.",
+            "headers": {
+              "Allow": {
+                "description": "Método aceito pela rota.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "POST"
+                  ]
+                },
+                "example": "POST"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" },
+                "examples": {
+                  "method": {
+                    "summary": "Método incorreto",
+                    "value": {
+                      "error": "Use POST /tts."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "O corpo completo ultrapassou 64 KiB. Reduza o tamanho do JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" },
+                "examples": {
+                  "size": {
+                    "summary": "Limite ultrapassado",
+                    "value": {
+                      "error": "Request exceeds 64 KiB."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Envie o corpo como `application/json`.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" },
+                "examples": {
+                  "media": {
+                    "summary": "Tipo de conteúdo incorreto",
+                    "value": {
+                      "error": "Use Content-Type: application/json."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "O JSON é válido, mas o objeto ou algum campo precisa de correção. Confira os catálogos de vozes e idiomas.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" },
+                "examples": {
+                  "text": {
+                    "summary": "Texto vazio, ausente ou longo demais",
+                    "value": {
+                      "error": "text must contain 1 to 1000 characters."
+                    }
+                  },
+                  "language": {
+                    "summary": "Idioma desconhecido",
+                    "value": {
+                      "error": "Unsupported language. See GET /languages."
+                    }
+                  },
+                  "languageType": {
+                    "summary": "Idioma ausente ou de tipo incorreto",
+                    "value": {
+                      "error": "language must be a string, e.g. pt-BR."
+                    }
+                  },
+                  "voice": {
+                    "summary": "Voz desconhecida",
+                    "value": {
+                      "error": "Unsupported voice. Use an id from GET /voices."
+                    }
+                  },
+                  "quality": {
+                    "summary": "Qualidade desconhecida",
+                    "value": {
+                      "error": "quality must be standard, high, high quality or ultra."
+                    }
+                  },
+                  "format": {
+                    "summary": "Formato desconhecido",
+                    "value": {
+                      "error": "format must be wav, mp3 or ogg."
+                    }
+                  },
+                  "download": {
+                    "summary": "Valor de download diferente de um booleano",
+                    "value": {
+                      "error": "download must be a boolean (true or false)."
+                    }
+                  },
+                  "object": {
+                    "summary": "Corpo diferente de um objeto",
+                    "value": {
+                      "error": "Expected a JSON object with text and language."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Falha durante a síntese, a codificação ou a gravação do arquivo. Consulte os logs do servidor e confira as permissões da pasta de saída.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" },
+                "examples": {
+                  "synthesis": {
+                    "summary": "Falha ao gerar o áudio",
+                    "value": {
+                      "error": "Speech synthesis failed."
+                    }
+                  },
+                  "save": {
+                    "summary": "Falha ao salvar a cópia local",
+                    "value": {
+                      "error": "Could not save the audio download."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/voices": {
+      "get": {
+        "tags": [
+          "Catálogos"
+        ],
+        "operationId": "listVoices",
+        "summary": "Listar vozes e referências",
+        "description": "Use o `id` da voz no campo `voice` de `POST /tts`. Cada referência sintética ajuda a manter o timbre entre gerações. É possível usar a mesma voz em diferentes idiomas. O resultado pode variar. Esta consulta dispensa parâmetros e corpo.",
+        "responses": {
+          "200": {
+            "description": "Voz automática e quatro referências sintéticas.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VoiceCatalog" },
+                "example": {
+                  "default": "default",
+                  "voices": [
+                    {
+                      "id": "default",
+                      "name": "Automática",
+                      "description": "O modelo escolhe a voz a cada geração.",
+                      "type": "generated",
+                      "reference_language": null
+                    },
+                    {
+                      "id": "clara",
+                      "name": "Clara",
+                      "description": "Voz feminina, clara e descontraída.",
+                      "type": "synthetic_reference",
+                      "reference_language": "pt-BR"
+                    },
+                    {
+                      "id": "davi",
+                      "name": "Davi",
+                      "description": "Voz masculina, grave, em tom de narração.",
+                      "type": "synthetic_reference",
+                      "reference_language": "pt-BR"
+                    },
+                    {
+                      "id": "maya",
+                      "name": "Maya",
+                      "description": "Voz feminina, animada e enfática.",
+                      "type": "synthetic_reference",
+                      "reference_language": "en"
+                    },
+                    {
+                      "id": "noah",
+                      "name": "Noah",
+                      "description": "Voz masculina, suave e pausada.",
+                      "type": "synthetic_reference",
+                      "reference_language": "en"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "405": {
+            "description": "Método incompatível com a rota. Use `GET`.",
+            "headers": {
+              "Allow": {
+                "description": "Método aceito pela rota.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "GET"
+                  ]
+                },
+                "example": "GET"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" },
+                "examples": {
+                  "method": {
+                    "summary": "Método incorreto",
+                    "value": {
+                      "error": "Use GET /voices."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/languages": {
+      "get": {
+        "tags": [
+          "Catálogos"
+        ],
+        "operationId": "listLanguages",
+        "summary": "Listar idiomas e variantes regionais",
+        "description": "Envie o código, o nome em português ou o nome em inglês no campo `language` de `POST /tts`. As quatro variantes regionais orientam o sotaque. Use `auto` para que o modelo se baseie apenas no texto. Esta consulta dispensa parâmetros e corpo.",
+        "responses": {
+          "200": {
+            "description": "30 idiomas, quatro variantes regionais e a opção automática.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LanguageCatalog" },
+                "example": {
+                  "languages": [
+                    { "code": "ar", "name": "Árabe", "english_name": "Arabic" },
+                    { "code": "my", "name": "Birmanês", "english_name": "Burmese" },
+                    { "code": "zh", "name": "Chinês", "english_name": "Chinese" },
+                    { "code": "da", "name": "Dinamarquês", "english_name": "Danish" },
+                    { "code": "nl", "name": "Holandês", "english_name": "Dutch" },
+                    { "code": "en", "name": "Inglês", "english_name": "English" },
+                    { "code": "fi", "name": "Finlandês", "english_name": "Finnish" },
+                    { "code": "fr", "name": "Francês", "english_name": "French" },
+                    { "code": "de", "name": "Alemão", "english_name": "German" },
+                    { "code": "el", "name": "Grego", "english_name": "Greek" },
+                    { "code": "he", "name": "Hebraico", "english_name": "Hebrew" },
+                    { "code": "hi", "name": "Hindi", "english_name": "Hindi" },
+                    { "code": "id", "name": "Indonésio", "english_name": "Indonesian" },
+                    { "code": "it", "name": "Italiano", "english_name": "Italian" },
+                    { "code": "ja", "name": "Japonês", "english_name": "Japanese" },
+                    { "code": "km", "name": "Khmer", "english_name": "Khmer" },
+                    { "code": "ko", "name": "Coreano", "english_name": "Korean" },
+                    { "code": "lo", "name": "Laociano", "english_name": "Lao" },
+                    { "code": "ms", "name": "Malaio", "english_name": "Malay" },
+                    { "code": "no", "name": "Norueguês", "english_name": "Norwegian" },
+                    { "code": "pl", "name": "Polonês", "english_name": "Polish" },
+                    { "code": "pt", "name": "Português", "english_name": "Portuguese" },
+                    { "code": "ru", "name": "Russo", "english_name": "Russian" },
+                    { "code": "es", "name": "Espanhol", "english_name": "Spanish" },
+                    { "code": "sw", "name": "Suaíli", "english_name": "Swahili" },
+                    { "code": "sv", "name": "Sueco", "english_name": "Swedish" },
+                    { "code": "tl", "name": "Tagalo", "english_name": "Tagalog" },
+                    { "code": "th", "name": "Tailandês", "english_name": "Thai" },
+                    { "code": "tr", "name": "Turco", "english_name": "Turkish" },
+                    { "code": "vi", "name": "Vietnamita", "english_name": "Vietnamese" }
+                  ],
+                  "variants": [
+                    { "code": "pt-BR", "name": "Português do Brasil", "english_name": "Brazilian Portuguese" },
+                    { "code": "pt-PT", "name": "Português de Portugal", "english_name": "European Portuguese" },
+                    { "code": "en-US", "name": "Inglês americano", "english_name": "American English" },
+                    { "code": "en-GB", "name": "Inglês britânico", "english_name": "British English" }
+                  ],
+                  "automatic": "auto"
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "405": {
+            "description": "Método incompatível com a rota. Use `GET`.",
+            "headers": {
+              "Allow": {
+                "description": "Método aceito pela rota.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "GET"
+                  ]
+                },
+                "example": "GET"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" },
+                "examples": {
+                  "method": {
+                    "summary": "Método incorreto",
+                    "value": {
+                      "error": "Use GET /languages."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SpeechRequest": {
+        "type": "object",
+        "description": "Opções de síntese. A API ignora campos desconhecidos.",
+        "required": [
+          "text",
+          "language"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Texto a ser lido no idioma de destino. O limite de 1.000 caracteres se aplica após remover espaços das extremidades. É preciso ter pelo menos um caractere diferente de espaço.",
+            "example": "Olá! Hoje vamos ouvir como o texto se transforma em voz.",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "\\S"
+          },
+          "language": {
+            "type": "string",
+            "description": "Código (`pt`, `en`), nome em português ou inglês (`português`, `English`), variante (`pt-BR`, `pt-PT`, `en-US`, `en-GB`) ou `auto`. Veja `GET /languages` para a lista completa. A API ignora diferenças de maiúsculas e acentos e aceita `_` no lugar de `-`. O idioma orienta a pronúncia. O modelo não traduz o texto nem garante um sotaque específico.",
+            "example": "pt",
+            "minLength": 1
+          },
+          "voice": {
+            "type": "string",
+            "description": "Identificador de `GET /voices`. `default` deixa a voz variar a cada geração. `clara`, `davi`, `maya` e `noah` usam amostras sintéticas de referência. A API aceita os identificadores independentemente de maiúsculas e minúsculas.",
+            "example": "clara",
+            "enum": [
+              "default",
+              "clara",
+              "davi",
+              "maya",
+              "noah"
+            ],
+            "default": "default"
+          },
+          "quality": {
+            "type": "string",
+            "description": "Perfis de síntese da API. `standard` usa 10 passos de difusão, `high` e `high quality` usam 20 e `ultra` usa 30. Mais passos aumentam o tempo de geração e podem melhorar os detalhes. A taxa de amostragem permanece igual.",
+            "example": "high quality",
+            "enum": [
+              "standard",
+              "high",
+              "high quality",
+              "ultra"
+            ],
+            "default": "standard"
+          },
+          "format": {
+            "type": "string",
+            "description": "Codificação da resposta e extensão do arquivo. WAV usa PCM de 16 bits. MP3 e OGG Vorbis reduzem o tamanho com compressão com perdas.",
+            "example": "mp3",
+            "enum": [
+              "wav",
+              "mp3",
+              "ogg"
+            ],
+            "default": "wav"
+          },
+          "download": {
+            "type": "boolean",
+            "description": "Use `true` para salvar uma cópia em `output/downloads/` e receber `application/octet-stream`. Use `false` para ouvir no cliente com `inline`. Se omitir o campo, recebe um anexo sem gravação na máquina da API. Envie um booleano JSON sem aspas.",
+            "example": true
+          }
+        }
+      },
+      "VoiceCatalog": {
+        "type": "object",
+        "description": "Voz padrão e vozes disponíveis para síntese.",
+        "required": [
+          "default",
+          "voices"
+        ],
+        "properties": {
+          "default": {
+            "type": "string",
+            "description": "Identificador usado quando a requisição omite `voice`.",
+            "example": "default"
+          },
+          "voices": {
+            "type": "array",
+            "description": "Opções para o campo `voice`.",
+            "items": { "$ref": "#/components/schemas/Voice" }
+          }
+        }
+      },
+      "Voice": {
+        "type": "object",
+        "description": "Voz automática ou baseada em uma amostra sintética.",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "type",
+          "reference_language"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identificador aceito no campo `voice`.",
+            "example": "clara"
+          },
+          "name": {
+            "type": "string",
+            "description": "Nome de exibição.",
+            "example": "Clara"
+          },
+          "description": {
+            "type": "string",
+            "description": "Timbre e estilo de fala.",
+            "example": "Voz feminina, clara e descontraída."
+          },
+          "type": {
+            "type": "string",
+            "description": "`generated` escolhe a voz a cada geração. `synthetic_reference` usa uma amostra fixa.",
+            "example": "synthetic_reference",
+            "enum": [
+              "generated",
+              "synthetic_reference"
+            ]
+          },
+          "reference_language": {
+            "type": "string",
+            "description": "Idioma da amostra de referência. A opção automática retorna `null`.",
+            "example": "pt-BR",
+            "nullable": true
+          }
+        }
+      },
+      "LanguageCatalog": {
+        "type": "object",
+        "description": "Idiomas disponíveis e dicas regionais de pronúncia.",
+        "required": [
+          "languages",
+          "variants",
+          "automatic"
+        ],
+        "properties": {
+          "languages": {
+            "type": "array",
+            "description": "Idiomas suportados pelo modelo.",
+            "items": { "$ref": "#/components/schemas/Language" }
+          },
+          "variants": {
+            "type": "array",
+            "description": "Variantes regionais disponíveis na API.",
+            "items": { "$ref": "#/components/schemas/Language" }
+          },
+          "automatic": {
+            "type": "string",
+            "description": "Valor para deixar o modelo inferir o idioma a partir do texto.",
+            "example": "auto",
+            "enum": [
+              "auto"
+            ]
+          }
+        }
+      },
+      "Language": {
+        "type": "object",
+        "description": "Código de idioma ou variante e nomes aceitos no campo `language`.",
+        "required": [
+          "code",
+          "name",
+          "english_name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Código de idioma, opcionalmente com região.",
+            "example": "pt-BR"
+          },
+          "name": {
+            "type": "string",
+            "description": "Nome em português.",
+            "example": "Português do Brasil"
+          },
+          "english_name": {
+            "type": "string",
+            "description": "Nome em inglês.",
+            "example": "Brazilian Portuguese"
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "description": "Mensagem de erro retornada em JSON UTF-8.",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Motivo da falha, em inglês.",
+            "example": "Unsupported language. See GET /languages."
+          }
+        }
+      }
+    },
+    "responses": {
+      "NotFound": {
+        "description": "A rota solicitada não existe. Verifique o caminho, inclusive a barra final.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ApiError" },
+            "examples": {
+              "unknown": {
+                "summary": "Rota desconhecida",
+                "value": {
+                  "error": "Use POST /tts, GET /voices or GET /languages."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
