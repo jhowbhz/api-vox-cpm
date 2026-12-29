@@ -13,7 +13,7 @@
   ],
   "externalDocs": {
     "description": "Coleções para Postman, Insomnia e outros clientes",
-    "url": "https://github.com/jhowbhz/api-vox-cpm/tree/main/docs"
+    "url": "https://github.com/jhowbhz/api-vox-cpm/tree/stable/docs"
   },
   "security": [],
   "tags": [

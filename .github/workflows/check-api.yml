@@ -1,0 +1,30 @@
+name: Check API release
+
+on:
+  push:
+    branches: [stable]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Validate API and documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Python syntax
+        run: python3 -m compileall -q tts_api.py tts_options.py src/voxcpm
+      - name: Test the OpenAPI contract without installing the inference stack
+        run: python3 -S -m unittest discover -s tests -p 'test_openapi.py' -v
+      - name: Check client collections and bundled assets
+        run: |
+          python3 -m json.tool docs/postman.json > /dev/null
+          python3 -m json.tool docs/insomnia.json > /dev/null
+          for file in docs/index.html docs/requests.http docs/swagger-ui/swagger-ui-bundle.js docs/swagger-ui/swagger-ui.css assets/voices/{clara,davi,maya,noah}.wav; do
+            test -s "$file" || { echo "Missing or empty file: $file"; exit 1; }
+          done

@@ -10,9 +10,6 @@ from pathlib import Path
 from typing import NamedTuple
 from wsgiref.simple_server import make_server
 
-import numpy as np
-import soundfile as sf
-
 from tts_options import generation_options, language_catalog, voice_catalog
 
 logger = logging.getLogger(__name__)
@@ -56,6 +53,10 @@ def requested_format(payload: dict) -> str:
 
 
 def synthesize_audio(model, options: dict, extension: str) -> bytes:
+    # Contract checks can run without loading native audio libraries.
+    import numpy as np
+    import soundfile as sf
+
     samples = model.generate(**options)
     if not np.any(samples) or not np.isfinite(samples).all():
         raise ValueError("Invalid audio returned by VoxCPM2")
